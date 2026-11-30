@@ -1,0 +1,113 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+
+:root {
+  font-family: "Space Grotesk", sans-serif;
+  color: #eae6df;
+  background: #080808;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --color-bg: #080808;
+  --color-text: #eae6df;
+  --color-accent: #ff2e17;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "DM Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--color-bg);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--color-bg);
+}
+
+button,
+a {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  color: var(--color-bg);
+  background: var(--color-accent);
+}
+
+.container {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: 28px;
+}
+
+@media (min-width: 640px) {
+  .container {
+    padding-inline: 44px;
+  }
+}
+/* This is an styling fora Navigation */
+.navbar {
+  position: fixed;
+  top: 28px;
+  right: 44px;
+  z-index: 100;
+  display: flex;
+  gap: 24px;
+}
+
+.navbar-link {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #eae6df;
+  transition: color 0.3s ease;
+}
+
+.navbar-link span {
+  color: var(--color-accent);
+}
+
+.navbar-link:hover {
+  color: var(--color-accent);
+}
+
+@media (max-width: 700px) {
+  .navbar {
+    top: 20px;
+    right: 20px;
+    left: 20px;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .navbar-link {
+    font-size: 8px;
+    gap: 4px;
+  }
+}
