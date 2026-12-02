@@ -1,0 +1,249 @@
+.contact-section {
+  position: relative;
+  z-index: 35;
+  width: 100%;
+  background: transparent;
+  user-select: none;
+}
+
+.contact-top-header {
+  min-height: 75vh;
+  display: flex;
+  align-items: center;
+  padding: 64px 56px;
+}
+
+.contact-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(36px, 4.6vw, 72px);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #eae6df;
+}
+
+.contact-heading span {
+  display: block;
+  color: #ff2e17;
+  padding-left: 5vw;
+}
+
+/* ========================================
+   STICKY 220vh STAGE + SCATTER 5x3 GRID
+   ======================================== */
+
+.contact-sticky-track {
+  position: relative;
+  height: 220vh;
+  width: 100%;
+}
+
+.contact-sticky-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 24px 24px;
+  background: #0d0d0d;
+}
+
+.contact-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+}
+
+.contact-card {
+  position: relative;
+  overflow: hidden;
+  background: #171717;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: grab;
+  touch-action: none;
+  will-change: transform, opacity;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.contact-card.is-dragging {
+  cursor: grabbing;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.85);
+}
+
+.contact-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  filter: brightness(0.82);
+}
+
+.contact-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 58% 50% at 50% 50%,
+    rgba(12, 12, 12, 0.96) 0%,
+    rgba(12, 12, 12, 0.78) 52%,
+    rgba(12, 12, 12, 0.28) 100%
+  );
+}
+
+.contact-center-cta {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  pointer-events: none;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.92);
+  will-change: transform, opacity;
+}
+
+.contact-bug-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(38px, 5.2vw, 76px);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  color: #eae6df;
+}
+
+.contact-bug-accent {
+  position: relative;
+  display: inline-block;
+  color: #ff2e17;
+}
+
+.contact-bug-accent svg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -8px;
+  width: 100%;
+  height: 12px;
+  color: #eae6df;
+}
+
+.contact-email-btn {
+  pointer-events: auto;
+  margin-top: 28px;
+  padding: 18px 46px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(13, 13, 13, 0.84);
+  backdrop-filter: blur(4px);
+  color: #eae6df;
+  font-family: var(--font-mono);
+  font-size: clamp(13px, 1.15vw, 16px);
+  letter-spacing: 0.06em;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.contact-email-btn:hover {
+  border-color: #ff2e17;
+  color: #ff2e17;
+  transform: translateY(-2px);
+}
+
+.contact-availability {
+  margin: 18px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8a8a8a;
+}
+
+.contact-bottom-bar {
+  position: relative;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px 0;
+  pointer-events: none;
+}
+
+.contact-drag-hint {
+  margin: 0;
+  font-family: var(--font-marker);
+  font-size: 20px;
+  color: #eae6df;
+}
+
+.contact-scroll-top {
+  pointer-events: auto;
+  border: 0;
+  background: transparent;
+  padding: 4px 0;
+  font-family: var(--font-marker);
+  font-size: 20px;
+  color: #eae6df;
+  transition: color 0.2s ease;
+}
+
+.contact-scroll-top:hover {
+  color: #ff2e17;
+}
+
+@media (max-width: 1024px) {
+  .contact-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .contact-top-header {
+    padding: 40px 22px;
+  }
+
+  .contact-heading span {
+    padding-left: 0;
+  }
+
+  .contact-sticky-stage {
+    padding: 16px 14px 20px;
+  }
+
+  .contact-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(7, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .contact-card:last-child {
+    display: none;
+  }
+
+  .contact-bottom-bar {
+    padding: 12px 8px 0;
+  }
+
+  .contact-drag-hint,
+  .contact-scroll-top {
+    font-size: 16px;
+  }
+}

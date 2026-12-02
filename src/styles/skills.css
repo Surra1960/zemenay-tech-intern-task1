@@ -1,0 +1,116 @@
+.skills-section {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(44px, 6.5vh, 72px);
+}
+
+.skill-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  will-change: transform, opacity;
+}
+
+.skill-item:nth-child(2) {
+  margin-left: 10%;
+}
+
+.skill-item:nth-child(3) {
+  margin-left: 4%;
+}
+
+.skill-item:nth-child(4) {
+  margin-left: 24%;
+}
+
+.skill-header-row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.skill-number {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: #ff2e17;
+  letter-spacing: 0.08em;
+}
+
+.skill-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(36px, 5.8vw, 86px);
+  font-weight: 400;
+  line-height: 0.88;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  color: #eae6df;
+  transition: color 0.2s ease;
+}
+
+.skill-item:hover .skill-title {
+  color: #ffffff;
+}
+
+.skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0 28px;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #8a8a8a;
+}
+
+.skill-tags li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.skill-tags li:not(:last-child)::after {
+  content: "·";
+  color: rgba(234, 230, 223, 0.35);
+}
+
+.skill-fun-note {
+  position: absolute;
+  left: -210px;
+  top: 18px;
+  font-family: var(--font-marker);
+  font-size: 15px;
+  color: #8a8a8a;
+  white-space: nowrap;
+  transform: rotate(-2deg);
+}
+
+@media (max-width: 1100px) {
+  .skill-item:nth-child(2),
+  .skill-item:nth-child(3),
+  .skill-item:nth-child(4) {
+    margin-left: 0;
+  }
+
+  .skill-fun-note {
+    position: static;
+    margin-bottom: 6px;
+  }
+}
+
+@media (max-width: 760px) {
+  .skill-tags {
+    margin-left: 0;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+  }
+}

@@ -1,0 +1,241 @@
+.profile-sidebar {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .profile-sidebar {
+    position: fixed;
+    top: 20px;
+    bottom: 20px;
+    right: 24px;
+    z-index: 30;
+    width: 335px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 16px 20px;
+    color: #eae6df;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition:
+      opacity 0.35s ease,
+      transform 0.35s ease;
+  }
+
+  .profile-sidebar.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+}
+
+@media (min-width: 1280px) {
+  .profile-sidebar {
+    width: 365px;
+    padding: 20px 22px;
+  }
+}
+
+.sidebar-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 38px;
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 1280px) {
+  .sidebar-name {
+    font-size: 46px;
+  }
+}
+
+.sidebar-name span {
+  color: #ff2e17;
+}
+
+.sidebar-kicker {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #eae6df;
+}
+
+.sidebar-circles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.sidebar-circle-link {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: #eae6df;
+  color: #0d0d0d;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.sidebar-circle-link:hover {
+  background: #ff2e17;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.sidebar-bio {
+  margin: 10px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: rgba(234, 230, 223, 0.8);
+}
+
+.sidebar-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8a8a8a;
+}
+
+.sidebar-meta-dot {
+  color: #ff2e17;
+  margin-right: 4px;
+}
+
+.sidebar-nav {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 6px 14px;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-nav-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #eae6df;
+  transition: color 0.2s ease;
+}
+
+.sidebar-nav-link .num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #6e6e6e;
+}
+
+.sidebar-nav-link.active,
+.sidebar-nav-link:hover {
+  color: #ff2e17;
+}
+
+.sidebar-nav-link.active .num {
+  color: #ff2e17;
+}
+
+.sidebar-lang {
+  justify-self: start;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: transparent;
+  color: #eae6df;
+  padding: 2px 9px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.sidebar-lang:hover {
+  border-color: #ff2e17;
+  color: #ff2e17;
+}
+
+.sidebar-preview-wrap {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sidebar-preview-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3.2;
+  overflow: hidden;
+  background: #1a1a1a;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sidebar-preview-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.sidebar-preview-label {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+
+.sidebar-email-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(13, 13, 13, 0.85);
+  color: #eae6df;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.sidebar-email-btn:hover {
+  border-color: #ff2e17;
+}
+
+.sidebar-email-icon {
+  color: #ff2e17;
+  font-size: 13px;
+}

@@ -1,20 +1,22 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;600;700&family=Permanent+Marker&family=Space+Grotesk:wght@400;500;600;700&display=swap");
 
 :root {
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "JetBrains Mono", monospace;
   color: #eae6df;
-  background: #080808;
+  background: #0d0d0d;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  --color-bg: #080808;
+  --color-bg: #0d0d0d;
   --color-text: #eae6df;
+  --color-muted: #8a8a8a;
   --color-accent: #ff2e17;
-  --font-display: "Space Grotesk", sans-serif;
-  --font-mono: "DM Mono", monospace;
+  --font-display: "Anton", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --font-marker: "Permanent Marker", cursive;
 }
 
 * {
@@ -24,6 +26,11 @@
 html {
   scroll-behavior: smooth;
   background: var(--color-bg);
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
 }
 
 body {
@@ -31,6 +38,9 @@ body {
   min-width: 320px;
   min-height: 100vh;
   background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  overflow-x: clip;
 }
 
 button,
@@ -53,61 +63,124 @@ img {
 }
 
 ::selection {
-  color: var(--color-bg);
-  background: var(--color-accent);
+  color: #ffffff;
+  background: #e63222;
 }
 
-.container {
-  width: 100%;
-  margin-inline: auto;
-  padding-inline: 28px;
-}
+/* ========================================
+   SHARED ANIMATIONS & TEXTURES
+   ======================================== */
 
-@media (min-width: 640px) {
-  .container {
-    padding-inline: 44px;
+@keyframes hand-boil {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0.6px, -0.5px, 0) rotate(-0.15deg);
   }
 }
-/* This is an styling fora Navigation */
-.navbar {
+
+.boil-subtle {
+  animation: hand-boil 0.42s steps(2) infinite;
+}
+
+.boil-fast {
+  animation: hand-boil 0.28s steps(2) infinite;
+}
+
+/* Fixed WebGL Halftone Canvas + Video Grain Overlay */
+.webgl-halftone-canvas {
   position: fixed;
-  top: 28px;
-  right: 44px;
-  z-index: 100;
-  display: flex;
-  gap: 24px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
 }
 
-.navbar-link {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 1px;
+.noise-video-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 45;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  transform: scale(1.1);
+  filter: grayscale(1) contrast(1.6) brightness(0.75);
+  opacity: 0.2;
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 0%, black 88%, transparent 100%);
+}
+
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+}
+
+/* Main Content Column (leaves room for sticky right sidebar on desktop) */
+.main-sections {
+  position: relative;
+  z-index: 10;
+  background: transparent;
   color: #eae6df;
-  transition: color 0.3s ease;
+  overflow-x: clip;
 }
 
-.navbar-link span {
-  color: var(--color-accent);
+.section-shell {
+  width: 100%;
+  padding: 96px 56px;
 }
 
-.navbar-link:hover {
-  color: var(--color-accent);
-}
-
-@media (max-width: 700px) {
-  .navbar {
-    top: 20px;
-    right: 20px;
-    left: 20px;
-    justify-content: space-between;
-    gap: 8px;
+@media (min-width: 1024px) {
+  .section-shell {
+    padding-right: 400px;
   }
+}
 
-  .navbar-link {
-    font-size: 8px;
-    gap: 4px;
+@media (max-width: 760px) {
+  .section-shell {
+    padding: 64px 22px;
   }
+}
+
+/* Hand-drawn oval button */
+.oval-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 28px;
+  font-family: var(--font-marker);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: #eae6df;
+  transition: color 0.25s ease;
+}
+
+.oval-cta:hover {
+  color: #ff2e17;
+}
+
+.oval-cta svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Hand-drawn underline */
+.brush-underline {
+  display: block;
+  width: 100%;
+  height: 12px;
+  margin-top: 4px;
+  pointer-events: none;
 }

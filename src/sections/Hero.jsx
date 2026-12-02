@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { getStickyProgress, remap, smoothstep } from "../utils/scrollMath";
+import "../styles/hero.css";
 
 const navigation = [
   { number: "01", label: "INTRODUCE", href: "#introduce" },
@@ -10,238 +12,337 @@ const navigation = [
 
 const socialLinks = [
   {
-    label: "LINKEDIN",
-    href: "https://www.linkedin.com/in/danielkiss-web-development/",
+    name: "LINKEDIN",
+    url: "https://www.linkedin.com/in/danielkiss-web-development/",
   },
-  {
-    label: "WORDPRESS",
-    href: "https://profiles.wordpress.org/wpkoithemes/",
-  },
-  {
-    label: "BEHANCE",
-    href: "https://www.behance.net/wpkoi",
-  },
+  { name: "WORDPRESS", url: "https://profiles.wordpress.org/wpkoithemes/" },
+  { name: "BEHANCE", url: "https://www.behance.net/wpkoi" },
 ];
 
-const changingWords = ["UNUSUAL", "WEIRD", "CHAOS"];
+const revealLine1 = ["MAKE", "IT", "WORK,"];
+const revealLine2 = ["THEN", "MAKE", "IT", "WEIRD..."];
 
-const firstLine = "MAKE IT WORK,";
-const secondLine = "THEN MAKE IT WEIRD...";
-
-const statistics = [
-  {
-    number: "14+",
-    firstLabel: "YEARS",
-    secondLabel: "WEB",
-  },
-  {
-    number: "500+",
-    firstLabel: "TEMPLATES",
-    secondLabel: "ELEMENTOR",
-  },
-  {
-    number: "200+",
-    firstLabel: "THEMES",
-    secondLabel: "WORDPRESS",
-  },
-];
-
-function AnimatedText({ text, color = "light" }) {
-  return (
-    <span className={`hero-animated-text hero-text-${color}`}>
-      {text.split("").map((character, index) => (
-        <span key={`${character}-${index}`} className="hero-animated-letter">
-          {character === " " ? "\u00A0" : character}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-function Hero() {
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [wordIndex, setWordIndex] = useState(0);
-  const [language, setLanguage] = useState("HU");
+function Hero({ tagline = "WEIRD", lang = "HU", onToggleLang }) {
+  const trackRef = useRef(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    const section = document.getElementById("introduce");
+    let rafId = null;
 
-    if (!section) return;
-
-    const handleScroll = () => {
-      const rect = section.getBoundingClientRect();
-      const scrollableDistance = section.offsetHeight - window.innerHeight;
-
-      const progress = Math.min(1, Math.max(0, -rect.top / scrollableDistance));
-
-      setScrollProgress(progress);
+    const update = () => {
+      rafId = null;
+      setProgress(getStickyProgress(trackRef.current));
     };
 
-    handleScroll();
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(update);
+      }
+    };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
     return () => {
-      window.removeEventListener("scroll", handleScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
   }, []);
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setWordIndex((current) => (current + 1) % changingWords.length);
-    }, 2500);
+  // Phase 1 exit (smooth bidirectional interpolation over 0..0.44)
+  const exitNav = smoothstep(0.0, 0.36, progress);
+  const exitTitle = smoothstep(0.04, 0.42, progress);
+  const exitPortrait = smoothstep(0.06, 0.46, progress);
+  const exitFooter = smoothstep(0.0, 0.28, progress);
 
-    return () => clearInterval(interval);
-  }, []);
+  // Phase 2 reveal (0.28..0.84)
+  const underlineWipe = smoothstep(0.42, 0.68, progress) * 100;
+  const subWipe = smoothstep(0.48, 0.74, progress) * 100;
+  const arrowIn = smoothstep(0.54, 0.72, progress);
+  const stat1In = smoothstep(0.58, 0.76, progress);
+  const stat2In = smoothstep(0.64, 0.82, progress);
+  const stat3In = smoothstep(0.70, 0.88, progress);
 
-  const firstLayerStyle = {
-    opacity: 1 - Math.min(1, scrollProgress * 2),
-    visibility: scrollProgress < 0.5 ? "visible" : "hidden",
-  };
+  const renderRevealWord = (word, index, totalOffset) => {
+    const start = 0.26 + (index + totalOffset) * 0.045;
+    const t = smoothstep(start, start + 0.18, progress);
+    const tilt = ((index + totalOffset) % 2 === 0 ? -1 : 1) * (1 - t) * 7.5;
+    const scale = 1.14 - t * 0.14;
+    const y = (1 - t) * 26;
 
-  const secondLayerStyle = {
-    opacity: Math.max(0, Math.min(1, (scrollProgress - 0.25) * 2)),
-    visibility: scrollProgress > 0.25 ? "visible" : "hidden",
+    return (
+      <span
+        key={`${word}-${index}`}
+        className="hero-reveal-word"
+        style={{
+          opacity: t,
+          transform: `translate3d(0, ${y}px, 0) rotate(${tilt}deg) scale(${scale})`,
+        }}
+      >
+        {word}
+      </span>
+    );
   };
 
   return (
-    <section
-      id="introduce"
-      data-section-name="Introduce"
-      className="hero-section"
-    >
+    <div ref={trackRef} className="hero-track" id="introduce">
       <div className="hero-sticky">
-        {/* FIRST HERO STATE */}
-        <div className="hero-first-layer" style={firstLayerStyle}>
-          <header className="hero-header">
-            <div className="hero-brand">
-              <div className="hero-brand-title">
-                CODE / MOTION / {changingWords[wordIndex]}
-              </div>
-
-              <div className="hero-brand-subtitle">
-                INDEX - PORTFOLIO / 2026
-              </div>
+        <div className="hero-foreground">
+          <header
+            className="hero-header"
+            style={{ pointerEvents: exitNav > 0.85 ? "none" : "auto" }}
+          >
+            <div
+              className="hero-brand"
+              style={{
+                opacity: 1 - exitNav,
+                transform: `translate3d(${exitNav * 180}px, ${exitNav * 28}px, 0) scale(${1 - exitNav * 0.24})`,
+              }}
+            >
+              <div className="hero-kicker">CODE / MOTION / {tagline}</div>
+              <p className="hero-index">INDEX - PORTFOLIO / 2026</p>
             </div>
 
-            <div className="hero-header-right">
-              <nav className="hero-navigation">
-                {navigation.map((item) => (
-                  <a key={item.number} href={item.href}>
-                    <span>{item.number}</span>
-                    {item.label}
+            <div
+              className="hero-header-navigation"
+              style={{
+                opacity: 1 - exitNav,
+                transform: `translate3d(${exitNav * 110}px, ${exitNav * 80}px, 0) scale(${1 - exitNav * 0.18})`,
+              }}
+            >
+              <nav
+                className={`hero-nav ${menuOpen ? "hero-nav-open" : ""}`}
+                aria-label="Main navigation"
+              >
+                {navigation.map((item, index) => (
+                  <a
+                    key={item.number}
+                    href={item.href}
+                    className={`hero-nav-link ${index === 0 ? "active" : ""}`}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <span className="nav-number">{item.number}</span>
+                    <span className="nav-label">{item.label}</span>
                   </a>
                 ))}
               </nav>
 
               <button
+                className="hero-language"
                 type="button"
-                className="hero-language-button"
-                onClick={() =>
-                  setLanguage((current) => (current === "HU" ? "EN" : "HU"))
-                }
+                onClick={onToggleLang}
+                aria-label="Switch language"
               >
-                {language}
+                {lang}
+              </button>
+
+              <button
+                className={`hero-menu-button ${menuOpen ? "is-open" : ""}`}
+                type="button"
+                aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen((open) => !open)}
+              >
+                <span />
+                <span />
               </button>
             </div>
           </header>
 
-          <div className="hero-introduction">
-            <div className="hero-intro-caption">
-              <p>↙ I MAKE THE WEB MISBEHAVE</p>
-            </div>
-
-            <div className="hero-name-row">
-              <h1 className="hero-name">
-                <span>DANIEL</span>
-                <span>KISS</span>
-              </h1>
-
-              <div className="hero-portrait">
-                <img src="/assets/images/daniel.jpg" alt="Daniel Kiss" />
+          <div
+            className="hero-stage-initial"
+            style={{ pointerEvents: exitTitle > 0.85 ? "none" : "auto" }}
+          >
+            <main className="hero-main">
+              <div
+                className="hero-statement-row"
+                style={{
+                  opacity: 1 - exitFooter,
+                  transform: `translate3d(0, ${-exitFooter * 24}px, 0)`,
+                }}
+              >
+                <p className="hero-statement">↙ I MAKE THE WEB MISBEHAVE</p>
               </div>
-            </div>
 
-            <div className="hero-bottom-row">
-              <a href="#skills" className="hero-keep-digging">
+              <div className="hero-title-area">
+                <h1
+                  className="hero-title"
+                  style={{
+                    opacity: 1 - exitTitle,
+                    transform: `translate3d(${exitTitle * 220}px, ${-exitTitle * 240}px, 0) scale(${1 - exitTitle * 0.68})`,
+                  }}
+                >
+                  <span className="hero-title-daniel">DANIEL</span>
+                  <span className="hero-title-kiss">KISS</span>
+                </h1>
+
+                <div
+                  className="hero-portrait"
+                  style={{
+                    opacity: 1 - exitPortrait,
+                    transform: `translate3d(${-exitPortrait * 44}px, ${-exitPortrait * 32}px, 0) scale(${1 + exitPortrait * 0.55})`,
+                  }}
+                >
+                  <img src="/assets/images/daniel.jpg" alt="Daniel Kiss" />
+                </div>
+              </div>
+            </main>
+
+            <footer
+              className="hero-footer"
+              style={{
+                opacity: 1 - exitFooter,
+                transform: `translate3d(0, ${exitFooter * 24}px, 0)`,
+              }}
+            >
+              <a href="#skills" className="hero-scroll">
                 ↓ KEEP DIGGING
               </a>
 
-              <div className="hero-decoration">
+              <div className="hero-footer-line" aria-hidden="true">
                 <svg viewBox="0 0 600 24" preserveAspectRatio="none">
                   <path
-                    d="M4 17C145 11 380 7 596 11C490 15 210 18 18 20"
-                    fill="none"
+                    d="M4 13 C120 10, 290 15, 596 11"
                     stroke="currentColor"
-                    strokeWidth="6"
+                    strokeWidth="3.2"
                     strokeLinecap="round"
+                    fill="none"
+                  />
+                  <path
+                    d="M140 16 C260 14, 380 12, 480 14"
+                    stroke="currentColor"
+                    strokeWidth="1.2"
+                    strokeLinecap="round"
+                    fill="none"
+                    opacity="0.55"
                   />
                 </svg>
               </div>
 
-              <div className="hero-social-links">
-                {socialLinks.map((link) => (
+              <div className="hero-socials">
+                {socialLinks.map((social) => (
                   <a
-                    key={link.label}
-                    href={link.href}
+                    key={social.name}
+                    href={social.url}
+                    className="hero-social-link"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    {link.label} ↗
+                    {social.name} <span>↗</span>
                   </a>
                 ))}
               </div>
-            </div>
+            </footer>
           </div>
         </div>
 
-        {/* SECOND HERO STATE */}
-        <div className="hero-second-layer" style={secondLayerStyle}>
-          <div className="hero-second-content">
-            <h2>
-              <span>
-                <AnimatedText text={firstLine} />
-              </span>
+        {/* Scroll-reveal sub-state inside #introduce */}
+        <div
+          className={`hero-stage-reveal ${progress > 0.35 ? "is-active" : ""}`}
+          aria-hidden={progress < 0.25}
+        >
+          <h2 className="hero-reveal-title">
+            <span className="hero-reveal-line cream">
+              {revealLine1.map((word, idx) => renderRevealWord(word, idx, 0))}
+            </span>
+            <span className="hero-reveal-line red">
+              {revealLine2.map((word, idx) =>
+                renderRevealWord(word, idx, revealLine1.length),
+              )}
+            </span>
+          </h2>
 
-              <span>
-                <AnimatedText text={secondLine} color="accent" />
-              </span>
-            </h2>
+          <svg
+            className="hero-reveal-underline"
+            viewBox="0 0 600 24"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            style={{
+              opacity: remap(progress, 0.4, 0.52, 0, 1),
+              clipPath: `inset(0 ${100 - underlineWipe}% 0 0)`,
+            }}
+          >
+            <path
+              d="M4 13 C150 10, 380 15, 596 11"
+              stroke="currentColor"
+              strokeWidth="3.2"
+              strokeLinecap="round"
+              fill="none"
+            />
+          </svg>
 
-            <div className="hero-second-decoration">
-              <svg viewBox="0 0 600 22" preserveAspectRatio="none">
-                <path
-                  d="M3 15C160 10 410 7 597 10C480 14 195 17 14 19"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="6"
-                  strokeLinecap="round"
-                />
-              </svg>
+          <p
+            className="hero-reveal-sub"
+            style={{
+              opacity: remap(progress, 0.46, 0.6, 0, 1),
+              clipPath: `inset(0 ${100 - subWipe}% 0 0)`,
+            }}
+          >
+            THEMES ON WORDPRESS.ORG SINCE 2015 — THE SOURCE IS PUBLIC.
+          </p>
+
+          <div className="hero-reveal-stats">
+            <span
+              className="hero-reveal-arrow"
+              aria-hidden="true"
+              style={{
+                opacity: arrowIn,
+                transform: `translate3d(${(1 - arrowIn) * -18}px, 0, 0)`,
+              }}
+            >
+              ↗
+            </span>
+
+            <div
+              className="hero-reveal-stat"
+              style={{
+                opacity: stat1In,
+                transform: `translate3d(0, ${(1 - stat1In) * 24}px, 0)`,
+              }}
+            >
+              <span className="hero-reveal-stat-num">14+</span>
+              <span className="hero-reveal-stat-label">
+                YEARS
+                <br />
+                WEB
+              </span>
             </div>
 
-            <p className="hero-second-description">
-              THEMES ON WORDPRESS.ORG SINCE 2015 — THE SOURCE IS PUBLIC.
-            </p>
+            <div
+              className="hero-reveal-stat"
+              style={{
+                opacity: stat2In,
+                transform: `translate3d(0, ${(1 - stat2In) * 24}px, 0)`,
+              }}
+            >
+              <span className="hero-reveal-stat-num">500+</span>
+              <span className="hero-reveal-stat-label">
+                TEMPLATES
+                <br />
+                ELEMENTOR
+              </span>
+            </div>
 
-            <div className="hero-statistics">
-              <span className="hero-stat-arrow">↗</span>
-
-              {statistics.map((statistic) => (
-                <div className="hero-stat" key={statistic.number}>
-                  <span>{statistic.number}</span>
-
-                  <div>
-                    <div>{statistic.firstLabel}</div>
-                    <div>{statistic.secondLabel}</div>
-                  </div>
-                </div>
-              ))}
+            <div
+              className="hero-reveal-stat"
+              style={{
+                opacity: stat3In,
+                transform: `translate3d(0, ${(1 - stat3In) * 24}px, 0)`,
+              }}
+            >
+              <span className="hero-reveal-stat-num">200+</span>
+              <span className="hero-reveal-stat-label">
+                THEMES
+                <br />
+                WORDPRESS
+              </span>
             </div>
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }
 
